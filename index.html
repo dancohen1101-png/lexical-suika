@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🍉 LEXICAL SUIKA — English Vocabulary Game</title>
+<style>
+:root{
+  --sky:#e8f4ff;--panel:#ffffff;--panel2:#f0f7ff;--border:#c8dff7;
+  --blue:#4a90e2;--blue2:#6aaef8;--green:#3dba6f;--red:#f05050;
+  --gold:#f5a623;--purple:#9b6fd4;--text:#2d4a7a;--text2:#7aa3c8;
+  --shadow:0 4px 20px rgba(74,144,226,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:linear-gradient(135deg,#dceeff,#e8f4ff);overflow:hidden}
+body{display:flex;justify-content:center;align-items:center;font-family:'Segoe UI',Arial,sans-serif;color:var(--text)}
+#app{display:flex;gap:14px;align-items:flex-start}
+#side{width:136px;display:flex;flex-direction:column;gap:9px}
+.card{background:#fff;border:2px solid var(--border);border-radius:16px;padding:11px 13px;box-shadow:var(--shadow)}
+.card-label{font-size:8px;letter-spacing:3px;color:var(--text2);margin-bottom:5px;text-transform:uppercase;font-weight:700}
+.card-value{font-size:22px;font-weight:900;color:var(--blue);line-height:1}
+.card-value.gold{color:var(--gold)}
+.card-value.green{color:var(--green);font-size:18px}
+.card-value.purple{color:var(--purple);font-size:17px}
+#next-preview{display:flex;flex-direction:column;align-items:center;gap:5px}
+#next-emoji{font-size:46px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.13))}
+#next-name{font-size:9px;letter-spacing:2px;color:var(--text2);font-weight:800;text-transform:uppercase}
+#combo-bar{height:5px;background:#e0eeff;border-radius:3px;margin-top:6px;overflow:hidden}
+#combo-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .3s}
+.legend-item{display:flex;align-items:center;gap:5px;padding:2px 0}
+.legend-emoji{font-size:13px}
+.legend-text{font-size:9px;color:var(--text);font-weight:600}
+.legend-pts{font-size:8px;color:var(--text2);margin-left:auto;font-weight:700}
+#settings-btn{background:#fff;border:2px solid var(--border);border-radius:12px;padding:9px;cursor:pointer;font-size:13px;text-align:center;box-shadow:var(--shadow);transition:transform .1s;user-select:none;font-weight:700;color:var(--blue)}
+#settings-btn:hover{transform:scale(1.05)}
+#game-wrap{display:flex;flex-direction:column;align-items:center}
+#header{width:400px;background:#fff;border:2px solid var(--border);border-bottom:none;border-radius:18px 18px 0 0;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow)}
+.h-title{font-size:16px;font-weight:900;color:var(--blue);letter-spacing:1px;line-height:1.2}
+.h-title span{color:var(--green)}
+.h-score-block{text-align:center}
+.h-score-label{font-size:7px;letter-spacing:3px;color:var(--text2);text-transform:uppercase;font-weight:700}
+.h-score-val{font-size:22px;font-weight:900;color:var(--gold);line-height:1.1}
+.h-score-val.sm{font-size:13px;color:var(--text2)}
+#canvas-wrap{position:relative;border-left:2px solid var(--border);border-right:2px solid var(--border);overflow:hidden}
+#gc{display:block;cursor:crosshair}
+#q-counter{position:absolute;top:8px;right:10px;font-size:9px;color:var(--text2);letter-spacing:2px;pointer-events:none;font-weight:800;background:rgba(255,255,255,0.8);padding:2px 8px;border-radius:20px}
+#q-counter span{color:var(--blue);font-weight:900}
+#danger-indicator{position:absolute;top:0;left:0;right:0;height:70px;background:linear-gradient(rgba(240,80,80,0.3),transparent);opacity:0;pointer-events:none;transition:opacity .3s}
+#footer{width:400px;background:#fff;border:2px solid var(--border);border-top:none;border-radius:0 0 18px 18px;padding:9px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(74,144,226,0.1)}
+.f-stat{text-align:center}
+.f-stat-label{font-size:7px;letter-spacing:2px;color:var(--text2);text-transform:uppercase;font-weight:700}
+.f-stat-val{font-size:14px;font-weight:900;color:var(--blue)}
+
+/* QUESTION MODAL */
+#q-modal{position:fixed;inset:0;background:rgba(30,80,160,0.38);backdrop-filter:blur(7px);display:flex;justify-content:center;align-items:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s}
+#q-modal.on{opacity:1;pointer-events:all}
+.q-box{width:405px;max-width:96vw;background:#fff;border:2.5px solid var(--blue2);border-radius:22px;padding:26px 22px;transform:scale(.95);transition:transform .25s;box-shadow:0 20px 60px rgba(74,144,226,0.28)}
+#q-modal.on .q-box{transform:scale(1)}
+.q-badge{display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.q-badge-icon{font-size:24px}
+.q-badge-label{font-size:9px;letter-spacing:3px;color:var(--blue);font-weight:900;text-transform:uppercase}
+.q-badge-num{margin-left:auto;background:var(--sky);color:var(--blue);font-size:9px;font-weight:900;padding:3px 10px;border-radius:20px;letter-spacing:1px}
+.q-question{font-size:14px;color:var(--text);line-height:1.65;margin-bottom:16px;min-height:42px;font-weight:500}
+.q-question strong{color:var(--blue);font-size:17px;font-weight:900}
+.q-question em{color:var(--blue);font-style:normal;font-weight:700}
+.q-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.q-btn{padding:11px 13px;background:var(--sky);border:2px solid var(--border);color:var(--text);font-size:11.5px;font-family:inherit;border-radius:12px;cursor:pointer;text-align:left;line-height:1.4;transition:all .12s;min-height:48px;font-weight:600}
+.q-btn:hover:not(:disabled){background:#ddeeff;border-color:var(--blue);transform:scale(1.02)}
+.q-btn.correct{background:#e4f8ed!important;border-color:var(--green)!important;color:var(--green)!important}
+.q-btn.wrong{background:#fff0f0!important;border-color:var(--red)!important;color:var(--red)!important}
+.q-btn:disabled{cursor:default}
+.q-hint{text-align:center;font-size:10px;color:var(--text2);font-weight:600;min-height:16px}
+.q-try{text-align:center;font-size:11px;color:var(--red);font-weight:900;letter-spacing:1px;margin-top:7px;display:none;padding:6px;background:#fff0f0;border-radius:8px}
+
+/* SETTINGS */
+#set-modal{position:fixed;inset:0;background:rgba(30,80,160,0.3);backdrop-filter:blur(7px);display:flex;justify-content:center;align-items:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s}
+#set-modal.on{opacity:1;pointer-events:all}
+.set-box{width:340px;background:#fff;border:2px solid var(--border);border-radius:24px;padding:26px 22px;box-shadow:0 20px 60px rgba(74,144,226,0.22)}
+.set-title{font-size:20px;font-weight:900;color:var(--blue);margin-bottom:18px}
+.set-sl{font-size:8px;letter-spacing:4px;color:var(--text2);font-weight:900;margin-bottom:9px;text-transform:uppercase}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.set-row:last-child{border-bottom:none}
+.set-rl{font-size:13px;font-weight:600;color:var(--text)}
+.set-rv{font-size:14px;font-weight:900;color:var(--gold)}
+.toggle{width:46px;height:26px;background:var(--border);border-radius:13px;cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.toggle.on::after{left:23px}
+.best-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.best-card{background:var(--sky);border-radius:12px;padding:10px;text-align:center}
+.best-v{font-size:20px;font-weight:900;color:var(--blue)}
+.best-l{font-size:8px;color:var(--text2);letter-spacing:2px;margin-top:2px;text-transform:uppercase}
+.set-btns{display:flex;gap:8px;margin-top:14px}
+.set-btn{flex:1;padding:12px;border:none;color:#fff;font-size:13px;font-weight:900;letter-spacing:2px;cursor:pointer;border-radius:12px;font-family:inherit;transition:transform .1s}
+.set-btn:hover{transform:scale(1.03)}
+
+/* GAME OVER */
+#go-modal{position:fixed;inset:0;background:rgba(30,80,160,0.42);backdrop-filter:blur(8px);display:flex;justify-content:center;align-items:center;z-index:300;opacity:0;pointer-events:none;transition:opacity .4s}
+#go-modal.on{opacity:1;pointer-events:all}
+.go-box{width:340px;text-align:center;background:#fff;border:2px solid var(--border);border-radius:24px;padding:34px 26px;box-shadow:0 20px 60px rgba(74,144,226,0.28)}
+.go-emoji{font-size:58px;margin-bottom:6px;animation:bi .5s}
+@keyframes bi{0%{transform:scale(0)}80%{transform:scale(1.12)}100%{transform:scale(1)}}
+.go-title{font-size:26px;font-weight:900;color:var(--red);letter-spacing:2px}
+.go-sub{font-size:9px;letter-spacing:3px;color:var(--text2);margin-bottom:20px;margin-top:3px}
+.go-sv{font-size:56px;font-weight:900;color:var(--gold);line-height:1}
+.go-sl{font-size:8px;letter-spacing:5px;color:var(--text2);margin-bottom:18px}
+.go-grid{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.go-stat{text-align:center;background:var(--sky);border-radius:12px;padding:9px 12px;flex:1}
+.go-sv2{font-size:18px;font-weight:900;color:var(--blue)}
+.go-sl2{font-size:7px;letter-spacing:2px;color:var(--text2);margin-top:2px;text-transform:uppercase}
+.go-best{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:900;margin-bottom:12px;opacity:0;transition:opacity .5s}
+.go-best.show{opacity:1}
+.go-btn{display:block;width:100%;padding:14px;background:var(--blue);border:none;color:#fff;font-size:15px;font-weight:900;letter-spacing:5px;cursor:pointer;border-radius:14px;font-family:inherit;box-shadow:0 8px 24px rgba(74,144,226,0.35);transition:transform .1s}
+.go-btn:hover{transform:scale(1.03)}
+
+/* START */
+#start-modal{position:fixed;inset:0;background:linear-gradient(135deg,#dceeff 0%,#c8e4ff 50%,#e0f0ff 100%);display:flex;justify-content:center;align-items:center;z-index:500}
+.start-box{text-align:center;max-width:490px;padding:20px}
+.start-er{font-size:40px;margin-bottom:14px;animation:sw 3s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.start-logo{font-size:52px;font-weight:900;line-height:1;color:var(--blue)}
+.start-logo span{color:var(--green)}
+.start-sub{font-size:10px;letter-spacing:5px;color:var(--text2);margin:8px 0 26px;font-weight:700;text-transform:uppercase}
+.start-cards{display:flex;gap:11px;justify-content:center;margin-bottom:26px}
+.start-card{background:#fff;border:2px solid var(--border);border-radius:16px;padding:15px 12px;flex:1;text-align:center;box-shadow:var(--shadow)}
+.sc-icon{font-size:26px;margin-bottom:7px}
+.sc-title{font-size:10px;font-weight:900;color:var(--blue);margin-bottom:4px;letter-spacing:1px;text-transform:uppercase}
+.sc-desc{font-size:9px;color:var(--text2);line-height:1.55;font-weight:500}
+.start-btn{display:block;margin:0 auto;padding:16px 0;width:220px;background:var(--blue);border:none;color:#fff;font-size:18px;font-weight:900;letter-spacing:6px;cursor:pointer;border-radius:16px;font-family:inherit;box-shadow:0 10px 30px rgba(74,144,226,0.4);animation:gp 2s infinite}
+@keyframes gp{0%,100%{box-shadow:0 10px 28px rgba(74,144,226,0.38)}50%{box-shadow:0 12px 42px rgba(74,144,226,0.62)}}
+.start-btn:hover{transform:scale(1.05)}
+.start-fp{display:flex;gap:4px;justify-content:center;align-items:flex-end;margin-bottom:22px}
+.sfp{display:inline-block;animation:ff var(--dur) ease-in-out infinite alternate}
+@keyframes ff{0%{transform:translateY(0)}100%{transform:translateY(-9px)}}
+
+/* TOAST */
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-70px);background:#fff;border:2px solid var(--blue);color:var(--text);padding:9px 22px;border-radius:50px;font-size:13px;font-weight:700;z-index:999;transition:transform .3s;white-space:nowrap;box-shadow:0 6px 24px rgba(74,144,226,0.22)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.fscore{position:fixed;pointer-events:none;z-index:50;font-size:18px;font-weight:900;font-family:'Segoe UI',Arial,sans-serif;animation:fsa 1.1s forwards}
+@keyframes fsa{0%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-65px) scale(.8)}}
+</style>
+</head>
+<body>
+
+<div id="start-modal">
+  <div class="start-box">
+    <div class="start-er">🍒🍓🍇🍊🍋🍑🍎🍐🍍🍈🍉</div>
+    <div class="start-logo">LEXICAL<br><span>SUIKA</span></div>
+    <div class="start-sub">The English Vocabulary Game</div>
+    <div class="start-fp" id="sfp"></div>
+    <div class="start-cards">
+      <div class="start-card"><div class="sc-icon">🍒</div><div class="sc-title">Drop & Merge</div><div class="sc-desc">Drop same fruits to merge into bigger ones!</div></div>
+      <div class="start-card"><div class="sc-icon">📖</div><div class="sc-title">Answer Quiz</div><div class="sc-desc">Answer vocab questions correctly to earn your drop!</div></div>
+      <div class="start-card"><div class="sc-icon">🍉</div><div class="sc-title">Watermelon!</div><div class="sc-desc">Reach the legendary Watermelon for 2000 bonus!</div></div>
+    </div>
+    <button class="start-btn" onclick="startGame()">▶ PLAY</button>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <div id="side">
+    <div class="card">
+      <div class="card-label">Next Fruit</div>
+      <div id="next-preview">
+        <div id="next-emoji">🍒</div>
+        <div id="next-name">CHERRY</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Score</div>
+      <div class="card-value gold" id="score-side">0</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Combo</div>
+      <div class="card-value purple" id="combo-val">×1.0</div>
+      <div id="combo-bar"><div id="combo-fill"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Merges</div>
+      <div class="card-value green" id="merges-val">0</div>
+    </div>
+    <div class="card" id="legend"><div class="card-label">Fruits</div></div>
+    <div id="settings-btn" onclick="openSettings()">⚙️ Settings</div>
+  </div>
+
+  <div id="game-wrap">
+    <div id="header">
+      <div class="h-title">🍉 LEXICAL<br><span>SUIKA</span></div>
+      <div class="h-score-block"><div class="h-score-label">Score</div><div class="h-score-val" id="score-val">0</div></div>
+      <div class="h-score-block"><div class="h-score-label">Best</div><div class="h-score-val sm" id="best-val">0</div></div>
+    </div>
+    <div id="canvas-wrap">
+      <canvas id="gc"></canvas>
+      <div id="q-counter">DROP IN <span id="q-cd">?</span></div>
+      <div id="danger-indicator"></div>
+    </div>
+    <div id="footer">
+      <div class="f-stat"><div class="f-stat-label">Max Fruit</div><div class="f-stat-val" id="mf-val">—</div></div>
+      <div class="f-stat"><div class="f-stat-label">Questions</div><div class="f-stat-val" id="q-val">0</div></div>
+      <div class="f-stat"><div class="f-stat-label">Correct</div><div class="f-stat-val" id="pct-val">—</div></div>
+      <div class="f-stat"><div class="f-stat-label">Streak 🔥</div><div class="f-stat-val" id="streak-val">0</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="q-modal">
+  <div class="q-box">
+    <div class="q-badge">
+      <div class="q-badge-icon" id="q-icon">📖</div>
+      <div class="q-badge-label">Vocabulary Challenge</div>
+      <div class="q-badge-num" id="q-num">Q1</div>
+    </div>
+    <div class="q-question" id="q-q">...</div>
+    <div class="q-answers" id="q-a"></div>
+    <div class="q-hint" id="q-hint">Answer correctly to drop your fruit! 🍒</div>
+    <div class="q-try" id="q-try">❌ Wrong! Try again — read carefully!</div>
+  </div>
+</div>
+
+<div id="set-modal">
+  <div class="set-box">
+    <div class="set-title">⚙️ Settings</div>
+    <div style="margin-bottom:16px">
+      <div class="set-sl">Options</div>
+      <div class="set-row"><span class="set-rl">🔊 Sound Effects</span><button class="toggle on" id="snd-t" onclick="toggleSound()"></button></div>
+      <div class="set-row"><span class="set-rl">✨ Particles</span><button class="toggle on" id="par-t" onclick="toggleParticles()"></button></div>
+      <div class="set-row"><span class="set-rl">💡 Show Hints</span><button class="toggle on" id="hint-t" onclick="toggleHints()"></button></div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div class="set-sl">Best Scores</div>
+      <div class="best-grid">
+        <div class="best-card"><div class="best-v" id="sb-best">0</div><div class="best-l">All-Time Best</div></div>
+        <div class="best-card"><div class="best-v" id="sb-merges">0</div><div class="best-l">Best Merges</div></div>
+        <div class="best-card"><div class="best-v" id="sb-acc">0%</div><div class="best-l">Best Accuracy</div></div>
+        <div class="best-card"><div class="best-v" id="sb-streak">0</div><div class="best-l">Best Streak</div></div>
+      </div>
+    </div>
+    <div style="margin-bottom:4px">
+      <div class="set-sl">Lifetime Stats</div>
+      <div class="set-row"><span class="set-rl" style="font-size:12px;color:var(--text2)">Games played</span><span class="set-rv" id="sb-games">0</span></div>
+      <div class="set-row"><span class="set-rl" style="font-size:12px;color:var(--text2)">Questions answered</span><span class="set-rv" id="sb-total">0</span></div>
+    </div>
+    <div class="set-btns">
+      <button class="set-btn" onclick="closeSettings()" style="background:var(--blue)">✓ Close</button>
+      <button class="set-btn" onclick="resetStats()" style="background:var(--red);flex:0 0 auto;width:auto;padding:12px 16px;font-size:11px;letter-spacing:1px">🗑 Reset</button>
+    </div>
+  </div>
+</div>
+
+<div id="go-modal">
+  <div class="go-box">
+    <div class="go-emoji" id="go-emoji">🍉</div>
+    <div class="go-title">GAME OVER!</div>
+    <div class="go-sub">You did great — here are your results!</div>
+    <div class="go-sv" id="go-score">0</div>
+    <div class="go-sl">FINAL SCORE</div>
+    <div class="go-grid">
+      <div class="go-stat"><div class="go-sv2" id="go-merges">0</div><div class="go-sl2">Merges</div></div>
+      <div class="go-stat"><div class="go-sv2" id="go-acc">0/0</div><div class="go-sl2">Correct</div></div>
+      <div class="go-stat"><div class="go-sv2" id="go-streak">0</div><div class="go-sl2">Best Streak</div></div>
+      <div class="go-stat"><div class="go-sv2" id="go-max">—</div><div class="go-sl2">Max Fruit</div></div>
+    </div>
+    <div class="go-best" id="go-best">🌟 NEW BEST SCORE! 🌟</div>
+    <button class="go-btn" onclick="restartGame()">▶ PLAY AGAIN</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+const FRUITS=[
+  {l:1,r:18, n:'Cherry',    e:'🍒',pts:1,  c:'#e84a6a'},
+  {l:2,r:27, n:'Strawberry',e:'🍓',pts:3,  c:'#ff4466'},
+  {l:3,r:36, n:'Grape',     e:'🍇',pts:6,  c:'#9b4fe0'},
+  {l:4,r:46, n:'Orange',    e:'🍊',pts:10, c:'#ff8c00'},
+  {l:5,r:57, n:'Lemon',     e:'🍋',pts:15, c:'#ffd700'},
+  {l:6,r:69, n:'Peach',     e:'🍑',pts:21, c:'#ffaa55'},
+  {l:7,r:82, n:'Apple',     e:'🍎',pts:28, c:'#cc2200'},
+  {l:8,r:96, n:'Pear',      e:'🍐',pts:36, c:'#88cc22'},
+  {l:9,r:111,n:'Pineapple', e:'🍍',pts:45, c:'#ddaa00'},
+  {l:10,r:127,n:'Melon',    e:'🍈',pts:55, c:'#55cc44'},
+  {l:11,r:145,n:'Watermelon',e:'🍉',pts:100,c:'#22aa33'},
+];
+
+const VOCAB=[
+  {w:'ACHIEVE',   d:'to succeed at something you worked hard for',          h:'think of reaching a goal'},
+  {w:'ADVENTURE', d:'an exciting experience, sometimes a bit dangerous',    h:'think of exploring new places'},
+  {w:'ADVERTISE', d:'to promote a product so that people want to buy it',   h:'think of TV commercials'},
+  {w:'AMAZING',   d:'very surprising and impressive',                       h:'think of "WOW!"'},
+  {w:'BEHAVE',    d:'to act in a certain way toward other people',          h:'think of having good manners'},
+  {w:'COMPARE',   d:'to look at how things are similar or different',       h:'think of putting two things side by side'},
+  {w:'COMPETE',   d:'to try to win against others in a contest',            h:'think of a sports competition'},
+  {w:'CREATE',    d:'to make something new that did not exist before',      h:'think of art or invention'},
+  {w:'DANGER',    d:'a situation where you might get hurt or harmed',       h:'think of a warning sign'},
+  {w:'DISCOVER',  d:'to find or learn about something for the first time',  h:'think of explorers finding new lands'},
+  {w:'DISCUSS',   d:'to talk about a topic and share ideas with others',    h:'think of a group conversation'},
+  {w:'DESTROY',   d:'to damage something so badly it no longer works',      h:'think of demolishing a building'},
+  {w:'DISAPPEAR', d:'to stop being visible suddenly',                       h:'think of a magic trick'},
+  {w:'ELECTRICITY',d:'energy that powers our lights, phones and devices',   h:'think of lightning or a plug socket'},
+  {w:'ENVIRONMENT',d:'the natural world of air, water, land and animals',   h:'think of nature and ecology'},
+  {w:'EXPLORE',   d:'to travel and discover new places',                    h:'think of an expedition'},
+  {w:'EXPRESS',   d:'to show your feelings or ideas to others',             h:'think of saying how you feel'},
+  {w:'FANTASTIC', d:'extremely good or wonderful',                          h:'think of amazing or great'},
+  {w:'FREEDOM',   d:'the right to do what you want without restrictions',   h:'think of no limits'},
+  {w:'GOVERNMENT',d:'the group of people who run and lead a country',       h:'think of presidents and ministers'},
+  {w:'IMPROVE',   d:'to make something better than it was before',          h:'think of getting better at a skill'},
+  {w:'INVENT',    d:'to create something that never existed before',        h:'think of Thomas Edison and the lightbulb'},
+  {w:'ORGANIZE',  d:'to plan and arrange things carefully',                 h:'think of sorting and scheduling'},
+  {w:'OPPORTUNITY',d:'a good chance to do or achieve something',           h:'think of an open door'},
+  {w:'PROTECT',   d:'to keep someone or something safe from harm',          h:'think of a shield or helmet'},
+  {w:'REDUCE',    d:'to make something smaller or less in amount',          h:'think of cutting down on waste'},
+  {w:'RESPONSIBLE',d:'having the duty to take care of something',          h:'think of being in charge'},
+  {w:'SUCCEED',   d:'to achieve what you planned or wanted to do',          h:'think of winning or reaching a goal'},
+  {w:'TECHNOLOGY',d:'machines and devices created using science',           h:'think of computers and smartphones'},
+  {w:'TRADITION', d:'a custom passed down from generation to generation',   h:'think of family celebrations and holidays'},
+  {w:'CHALLENGE', d:'something difficult that tests your skill or ability', h:'think of a hard puzzle'},
+  {w:'COMMUNITY', d:'a group of people who live in the same area',          h:'think of your neighborhood'},
+  {w:'CONFIDENT', d:'feeling sure and certain about your own abilities',    h:'think of believing in yourself'},
+  {w:'CURIOUS',   d:'having a strong desire to know or learn something',    h:'think of asking lots of questions'},
+  {w:'DAMAGE',    d:'physical harm done to something',                      h:'think of a cracked screen or broken window'},
+  {w:'DEFEND',    d:'to protect someone or something from attack',          h:'think of a goalkeeper stopping a goal'},
+  {w:'DEMOCRACY', d:'a system where people vote to choose their leaders',   h:'think of elections'},
+  {w:'DESIGN',    d:'to plan and create the look or form of something',     h:'think of an architect drawing a building'},
+  {w:'ENCOURAGE', d:'to give someone confidence to try or do something',    h:'think of cheering a friend on'},
+  {w:'ENORMOUS',  d:'extremely large in size',                              h:'think of huge or giant'},
+  {w:'ESTABLISH', d:'to start or create something officially',              h:'think of founding a school or company'},
+  {w:'ESSENTIAL', d:'absolutely necessary and very important',              h:'think of something you cannot live without'},
+  {w:'EVIDENCE',  d:'facts or information that show whether something is true',h:'think of proof in a court'},
+  {w:'EXPERIENCE',d:'something you have done or lived through in real life', h:'think of lessons learned from life'},
+  {w:'FESTIVAL',  d:'a big public celebration or organized event',          h:'think of a music festival'},
+  {w:'GENEROUS',  d:'happy to give or share more than expected',            h:'think of sharing everything with others'},
+  {w:'IDENTITY',  d:'who you are as a person — your personality and values',h:'think of what makes you unique'},
+  {w:'IGNORE',    d:'to deliberately pay no attention to something',        h:'think of pretending not to see someone'},
+  {w:'INFLUENCE', d:'the power to change how others think or act',          h:'think of a role model'},
+  {w:'INSPIRE',   d:'to make someone excited and want to create or achieve something',h:'think of a hero motivating you'},
+  {w:'KNOWLEDGE', d:'all the facts and information you know about a subject',h:'think of what is stored in your brain'},
+  {w:'MAJORITY',  d:'more than half of a total number or group',            h:'think of most of the class agreeing'},
+  {w:'PATIENCE',  d:'the ability to wait calmly without getting angry',     h:'think of waiting for something slowly'},
+  {w:'PERMANENT', d:'lasting forever or for a very long time',              h:'think of a tattoo or a stone carving'},
+  {w:'PREDICT',   d:'to say what you think will happen in the future',      h:'think of a weather forecast'},
+  {w:'PREVENT',   d:'to stop something bad from happening',                 h:'think of a vaccine stopping a disease'},
+  {w:'PROGRESS',  d:'moving forward and getting better over time',          h:'think of improvement and development'},
+  {w:'RELATIONSHIP',d:'the way two people or things are connected',         h:'think of friendship or family bonds'},
+  {w:'SIGNIFICANT',d:'important enough to have a noticeable effect',       h:'think of meaningful or notable'},
+  {w:'SOLUTION',  d:'the answer or way to fix a problem',                   h:'think of solving a puzzle'},
+  {w:'STRATEGY',  d:'a careful plan made to achieve a goal',                h:'think of a chess player planning ahead'},
+  {w:'STRUGGLE',  d:'to try very hard at something that is difficult',      h:'think of climbing a steep hill'},
+  {w:'SUPPORT',   d:'to help someone or agree with what they are doing',    h:'think of encouraging a friend'},
+  {w:'SURVIVE',   d:'to stay alive through a very difficult situation',     h:'think of a castaway on an island'},
+  {w:'TEMPORARY', d:'lasting only for a short time, not permanent',         h:'think of something that will end soon'},
+  {w:'UNIQUE',    d:'being the only one of its kind — unlike anything else',h:'think of one-of-a-kind'},
+  {w:'VIOLENCE',  d:'using physical force to hurt or harm people',          h:'think of fighting or aggression'},
+  {w:'VOLUNTEER', d:'someone who helps others without being paid',          h:'think of charity work'},
+];
+
+// State
+let sndOn=true,parOn=true,hintOn=true;
+const GW=400,GH=560,DY=70;
+let eng,world,gc,ctx,aid;
+let fruits=[],parts=[],locks=new Set();
+let score=0,best=0,merges=0,correct=0,total=0,streak=0,bStreak=0;
+let combo=1,cbTimer=null;
+let dropX=GW/2,qAct=false,gOver=false,waiting=false;
+let cur=0,nxt=0,dTime=0,maxLv=0;
+let usedQ=new Set(),lastTs=0;
+let bestM=0,bestAcc=0,bestStAll=0,games=0,totalQs=0;
+let dropsLeft=0; // how many drops the player can do before next question
+
+// Emoji image cache
+const EC={};
+function getEI(em,sz){
+  const k=em+sz;if(EC[k])return EC[k];
+  const c=document.createElement('canvas');c.width=sz;c.height=sz;
+  const x=c.getContext('2d');x.font=`${Math.round(sz*.8)}px serif`;
+  x.textAlign='center';x.textBaseline='middle';x.fillText(em,sz/2,sz*.55);
+  EC[k]=c;return c;
+}
+
+// Load/Save
+function load(){
+  try{const d=JSON.parse(localStorage.getItem('lsuika2')||'{}');
+    best=d.bs||0;bestM=d.bm||0;bestAcc=d.ba||0;
+    bestStAll=d.bst||0;games=d.tg||0;totalQs=d.tq||0;
+    sndOn=d.snd!==false;parOn=d.par!==false;hintOn=d.hint!==false;
+  }catch(e){}
+}
+function save(){
+  localStorage.setItem('lsuika2',JSON.stringify({bs:best,bm:bestM,ba:bestAcc,bst:bestStAll,tg:games,tq:totalQs,snd:sndOn,par:parOn,hint:hintOn}));
+}
+function resetStats(){if(!confirm('Reset all stats?'))return;best=bestM=bestAcc=bestStAll=games=totalQs=0;save();loadSetUI();toast('📊 Stats reset!');}
+
+// Build UI
+function buildLegend(){
+  const el=document.getElementById('legend');
+  FRUITS.forEach(f=>{
+    const d=document.createElement('div');d.className='legend-item';
+    d.innerHTML=`<div class="legend-emoji">${f.e}</div><span class="legend-text">${f.n}</span><span class="legend-pts">${f.pts}pt</span>`;
+    el.appendChild(d);
+  });
+}
+function buildSFP(){
+  const el=document.getElementById('sfp');
+  FRUITS.forEach((f,i)=>{
+    const s=document.createElement('span');s.className='sfp';
+    const sz=22+i*5;
+    s.style.cssText=`font-size:${sz}px;--dur:${1.5+i*.18}s;animation-delay:${i*.09}s`;
+    s.textContent=f.e;el.appendChild(s);
+  });
+}
+
+function startGame(){
+  document.getElementById('start-modal').style.display='none';
+  document.getElementById('app').style.display='flex';
+  load();document.getElementById('best-val').textContent=best.toLocaleString();
+  initGame();
+}
+
+function initGame(){
+  if(eng){Matter.World.clear(world);Matter.Engine.clear(eng);}
+  if(aid)cancelAnimationFrame(aid);
+  gc=document.getElementById('gc');gc.width=GW;gc.height=GH;
+  ctx=gc.getContext('2d');
+  eng=Matter.Engine.create({gravity:{y:2.2}});world=eng.world;
+  const wo={isStatic:true,label:'wall',friction:.5,restitution:.2};
+  Matter.World.add(world,[
+    Matter.Bodies.rectangle(GW/2,GH+25,GW,50,wo),
+    Matter.Bodies.rectangle(-25,GH/2,50,GH*2,wo),
+    Matter.Bodies.rectangle(GW+25,GH/2,50,GH*2,wo),
+  ]);
+  Matter.Events.on(eng,'collisionStart',onColl);
+  fruits=[];parts=[];locks.clear();
+  score=0;merges=0;correct=0;total=0;streak=0;bStreak=0;combo=1;
+  dTime=0;maxLv=0;usedQ.clear();qAct=false;gOver=false;waiting=false;
+  dropsLeft=4; // 4 FREE drops at start!
+  dropX=GW/2;cur=rnd();nxt=rnd();
+  document.getElementById('go-modal').classList.remove('on');
+  document.getElementById('q-modal').classList.remove('on');
+  document.getElementById('q-cd').textContent='🎁4';
+  setupEv();drawNxt();upHUD();
+  toast('🎁 4 FREE fruits to start! Have fun!');
+  lastTs=0;aid=requestAnimationFrame(loop);
+}
+
+function restartGame(){games++;save();document.getElementById('go-modal').classList.remove('on');setTimeout(initGame,300);}
+function rnd(){return Math.floor(Math.random()*4);}
+
+// Physics
+function addFruit(x,y,lv){
+  const f=FRUITS[lv-1];
+  const b=Matter.Bodies.circle(x,y,f.r,{restitution:.15,friction:.5,frictionAir:.004,density:.002,label:'fruit'});
+  b.fl=lv;Matter.World.add(world,b);fruits.push(b);return b;
+}
+
+function onColl(e){
+  if(gOver)return;
+  for(const{bodyA:a,bodyB:b}of e.pairs){
+    if(!a.fl||!b.fl||a.fl!==b.fl||a.fl>=11)continue;
+    if(locks.has(a.id)||locks.has(b.id))continue;
+    locks.add(a.id);locks.add(b.id);
+    const A=a,B=b;setTimeout(()=>doMerge(A,B),40);
+  }
+}
+
+function doMerge(a,b){
+  if(!fruits.includes(a)||!fruits.includes(b)){locks.delete(a.id);locks.delete(b.id);return;}
+  const lv=a.fl+1,mx=(a.position.x+b.position.x)/2,my=(a.position.y+b.position.y)/2;
+  Matter.World.remove(world,a);Matter.World.remove(world,b);
+  fruits=fruits.filter(f=>f!==a&&f!==b);locks.delete(a.id);locks.delete(b.id);
+  if(parOn)burst(mx,my,FRUITS[lv-1].c,lv===11?50:18);
+  addFruit(mx,my,lv);
+  const pts=Math.round(FRUITS[lv-1].pts*combo);
+  score+=pts;merges++;if(lv>maxLv)maxLv=lv;
+  clearTimeout(cbTimer);combo=Math.min(combo+.5,6);
+  cbTimer=setTimeout(()=>{combo=1;upHUD();},4500);
+  floatS('+'+pts,mx,my,FRUITS[lv-1].c);
+  if(lv===11){toast('🍉 WATERMELON! +2000 pts! INCREDIBLE!');score+=2000;if(parOn){burst(mx,my,'#00ee55',70);setTimeout(()=>burst(mx,my,'#ffcc00',50),300);}snd('win');}
+  else snd('merge');
+  upHUD();
+}
+
+// Drop
+function doDrop(){
+  if(qAct||gOver||waiting)return;
+  if(dropsLeft<=0)return;
+  const lv=cur+1,r=FRUITS[lv-1].r;
+  const x=Math.max(r+4,Math.min(GW-r-4,dropX));
+  addFruit(x,58,lv);cur=nxt;nxt=rnd();drawNxt();snd('drop');
+  dropsLeft--;
+  if(dropsLeft>0){
+    document.getElementById('q-cd').textContent='🍒'+dropsLeft;
+  } else {
+    // No drops left — show question
+    waiting=true;
+    document.getElementById('q-cd').textContent='❓';
+    setTimeout(()=>showQ(),620);
+  }
+}
+
+// Questions
+let curQ=null;
+function getQ(){
+  if(usedQ.size>=VOCAB.length)usedQ.clear();
+  const pool=VOCAB.filter((_,i)=>!usedQ.has(i));
+  const i=Math.floor(Math.random()*pool.length),it=pool[i];
+  usedQ.add(VOCAB.indexOf(it));
+  const others=VOCAB.filter(v=>v.w!==it.w).sort(()=>Math.random()-.5);
+  if(Math.random()<.5){
+    return{q:`What does <strong>${it.w}</strong> mean?`,h:it.h,cor:it.d,ans:[it.d,others[0].d,others[1].d,others[2].d].sort(()=>Math.random()-.5)};
+  }else{
+    return{q:`Which word means:<br><em>"${it.d}"</em>`,h:it.h,cor:it.w,ans:[it.w,others[0].w,others[1].w,others[2].w].sort(()=>Math.random()-.5)};
+  }
+}
+
+function showQ(){
+  qAct=true;waiting=true;
+  if(!curQ){total++;totalQs++;curQ=getQ();}
+  document.getElementById('q-icon').textContent=FRUITS[nxt].e;
+  document.getElementById('q-num').textContent='Q'+total;
+  document.getElementById('q-q').innerHTML=curQ.q;
+  document.getElementById('q-hint').textContent=hintOn?`💡 Hint: ${curQ.h}`:'Answer correctly to drop your next fruit!';
+  document.getElementById('q-hint').style.color='';
+  document.getElementById('q-try').style.display='none';
+  const qa=document.getElementById('q-a');qa.innerHTML='';
+  curQ.ans.forEach(ans=>{
+    const btn=document.createElement('button');btn.className='q-btn';btn.textContent=ans;
+    btn.onclick=()=>handleAns(ans,btn,qa);
+    qa.appendChild(btn);
+  });
+  document.getElementById('q-modal').classList.add('on');
+}
+
+function handleAns(ans,btn,qa){
+  const cor=curQ.cor;
+  Array.from(qa.children).forEach(b=>b.disabled=true);
+  if(ans===cor){
+    btn.classList.add('correct');correct++;streak++;if(streak>bStreak)bStreak=streak;
+    const bonus=Math.round((100+streak*10)*combo);score+=bonus;
+    document.getElementById('q-hint').textContent=`✅ CORRECT! +${bonus} bonus! 🎉 You get 4 fruits!`;
+    document.getElementById('q-hint').style.color='var(--green)';
+    snd('correct');toast(`✅ Correct! +${bonus} pts! 🍒🍒🍒🍒 4 drops unlocked!`);
+    if(parOn)burst(GW/2,GH/2,'#3dba6f',22);
+    curQ=null;upHUD();
+    setTimeout(()=>{
+      document.getElementById('q-modal').classList.remove('on');
+      document.getElementById('q-hint').style.color='';
+      dropsLeft=4; // 4 drops after correct answer!
+      document.getElementById('q-cd').textContent='🍒4';
+      qAct=false;waiting=false;
+    },1400);
+  }else{
+    btn.classList.add('wrong');
+    Array.from(qa.children).forEach(b=>{if(b.textContent===cor)b.classList.add('correct');});
+    streak=0;
+    document.getElementById('q-hint').textContent=`❌ Wrong! The correct answer is shown above.`;
+    document.getElementById('q-hint').style.color='var(--red)';
+    document.getElementById('q-try').style.display='block';
+    snd('wrong');upHUD();
+    setTimeout(()=>{
+      document.getElementById('q-hint').style.color='';
+      showQ();
+    },2400);
+  }
+}
+
+// Game loop
+function loop(ts){
+  if(gOver)return;
+  const dt=Math.min(ts-lastTs,50);lastTs=ts;
+  Matter.Engine.update(eng,dt);
+  checkDanger();if(parOn)updParts();
+  render();aid=requestAnimationFrame(loop);
+}
+
+function checkDanger(){
+  let inD=false;
+  for(const b of fruits){if(b.position.y-FRUITS[b.fl-1].r<DY){inD=true;dTime++;break;}}
+  if(!inD)dTime=Math.max(0,dTime-3);
+  if(dTime>180)endGame();
+  document.getElementById('danger-indicator').style.opacity=inD?Math.min(dTime/180,.9):0;
+}
+
+function endGame(){
+  gOver=true;games++;
+  if(score>best){best=score;document.getElementById('go-best').classList.add('show');}
+  else document.getElementById('go-best').classList.remove('show');
+  if(merges>bestM)bestM=merges;
+  const ap=total>0?Math.round(correct/total*100):0;if(ap>bestAcc)bestAcc=ap;
+  if(bStreak>bestStAll)bestStAll=bStreak;
+  save();
+  document.getElementById('go-emoji').textContent=maxLv>0?FRUITS[maxLv-1].e:'😢';
+  document.getElementById('go-score').textContent=score.toLocaleString();
+  document.getElementById('go-merges').textContent=merges;
+  document.getElementById('go-acc').textContent=`${correct}/${total}`;
+  document.getElementById('go-streak').textContent=bStreak;
+  document.getElementById('go-max').textContent=maxLv>0?FRUITS[maxLv-1].n:'—';
+  document.getElementById('best-val').textContent=best.toLocaleString();
+  snd('gameover');document.getElementById('go-modal').classList.add('on');
+}
+
+// Render
+function render(){
+  const bg=ctx.createLinearGradient(0,0,0,GH);
+  bg.addColorStop(0,'#deeeff');bg.addColorStop(1,'#c8dfff');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,GW,GH);
+  // Dot pattern
+  ctx.fillStyle='rgba(90,150,220,0.06)';
+  for(let x=20;x<GW;x+=38)for(let y=20;y<GH;y+=38){ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();}
+  // Drop guide
+  if(!waiting&&!qAct&&!gOver){
+    const f=FRUITS[cur];
+    ctx.strokeStyle='rgba(74,144,226,0.22)';ctx.lineWidth=1.5;
+    ctx.setLineDash([5,12]);ctx.beginPath();ctx.moveTo(dropX,58);ctx.lineTo(dropX,GH);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(74,144,226,0.42)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(dropX,58,f.r,0,Math.PI*2);ctx.stroke();
+    ctx.globalAlpha=.2;
+    ctx.drawImage(getEI(f.e,f.r*2.3),dropX-f.r*1.15,58-f.r*1.15,f.r*2.3,f.r*2.3);
+    ctx.globalAlpha=1;
+  }
+  for(const b of fruits)drawF(b);
+  if(parOn){
+    for(const p of parts){ctx.globalAlpha=Math.max(0,p.l);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;
+  }
+  // Top mask
+  const tm=ctx.createLinearGradient(0,0,0,55);
+  tm.addColorStop(0,'#d0e8ff');tm.addColorStop(1,'rgba(208,232,255,0)');
+  ctx.fillStyle=tm;ctx.fillRect(0,0,GW,55);
+  // Danger line
+  if(dTime>0){
+    ctx.strokeStyle=`rgba(240,80,80,${.35+Math.sin(Date.now()/160)*.3})`;
+    ctx.lineWidth=2;ctx.setLineDash([8,6]);
+    ctx.beginPath();ctx.moveTo(0,DY);ctx.lineTo(GW,DY);ctx.stroke();ctx.setLineDash([]);
+  }
+}
+
+function drawF(b){
+  const f=FRUITS[b.fl-1],{x,y}=b.position,r=f.r;
+  ctx.save();ctx.translate(x,y);ctx.rotate(b.angle);
+  ctx.shadowColor='rgba(0,0,0,0.16)';ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+  const img=getEI(f.e,r*2.4);
+  ctx.drawImage(img,-r*1.2,-r*1.2,r*2.4,r*2.4);
+  ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  if(r>55){
+    ctx.fillStyle='rgba(255,255,255,0.88)';
+    ctx.beginPath();ctx.arc(-r*.5,-r*.5,r*.22,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=f.c;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font=`900 ${r*.18}px 'Segoe UI',Arial`;ctx.fillText(b.fl,-r*.5,-r*.5);
+  }
+  ctx.restore();
+}
+
+// Particles
+function burst(x,y,col,n){
+  for(let i=0;i<n;i++){const a=(Math.PI*2*i/n)+Math.random()*.6,sp=2+Math.random()*5;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:3+Math.random()*4,l:1,c:col});}
+}
+function updParts(){
+  parts=parts.filter(p=>p.l>0);
+  parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.vx*=.96;p.l-=.024;p.r*=.97;});
+}
+
+// Sound
+let AC=null;
+function ga(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function tone(f,t,dur,vol,del){
+  if(!sndOn)return;
+  try{const a=ga(),o=a.createOscillator(),g=a.createGain();
+  o.connect(g);g.connect(a.destination);o.type=t;o.frequency.value=f;
+  const ts=a.currentTime+(del||0);
+  g.gain.setValueAtTime(0,ts);g.gain.linearRampToValueAtTime(vol||.15,ts+.01);
+  g.gain.linearRampToValueAtTime(0,ts+dur);o.start(ts);o.stop(ts+dur+.05);}catch(e){}
+}
+function snd(s){
+  if(!sndOn)return;
+  if(s==='drop'){tone(440,'sine',.08);tone(520,'sine',.08,.13,.07);}
+  else if(s==='merge'){[523,659,784].forEach((f,i)=>tone(f,'sine',.12,.16,i*.05));}
+  else if(s==='correct'){[523,659,784,1047].forEach((f,i)=>tone(f,'sine',.13,.14,i*.06));}
+  else if(s==='wrong'){tone(220,'sawtooth',.2,.15);tone(180,'sawtooth',.18,.12,.1);}
+  else if(s==='win'){[523,587,659,784,880,1047].forEach((f,i)=>tone(f,'sine',.2,.14,i*.08));}
+  else if(s==='gameover'){[440,330,260,200].forEach((f,i)=>tone(f,'sawtooth',.25,.12,i*.15));}
+}
+
+// HUD
+function upHUD(){
+  document.getElementById('score-val').textContent=score.toLocaleString();
+  document.getElementById('score-side').textContent=score.toLocaleString();
+  document.getElementById('best-val').textContent=best.toLocaleString();
+  document.getElementById('combo-val').textContent=`×${combo.toFixed(1)}`;
+  document.getElementById('combo-fill').style.width=`${Math.min(100,(combo-1)/5*100)}%`;
+  document.getElementById('combo-fill').style.background=combo>3?'#f05050':combo>2?'#f5a623':'#4a90e2';
+  document.getElementById('merges-val').textContent=merges;
+  document.getElementById('mf-val').textContent=maxLv>0?FRUITS[maxLv-1].n:'—';
+  document.getElementById('q-val').textContent=total;
+  document.getElementById('pct-val').textContent=total>0?`${Math.round(correct/total*100)}%`:'—';
+  document.getElementById('streak-val').textContent=streak;
+}
+function drawNxt(){
+  const f=FRUITS[nxt];
+  document.getElementById('next-emoji').textContent=f.e;
+  document.getElementById('next-name').textContent=f.n.toUpperCase();
+}
+
+// Settings
+function openSettings(){loadSetUI();document.getElementById('set-modal').classList.add('on');}
+function closeSettings(){document.getElementById('set-modal').classList.remove('on');}
+function loadSetUI(){
+  document.getElementById('snd-t').className='toggle'+(sndOn?' on':'');
+  document.getElementById('par-t').className='toggle'+(parOn?' on':'');
+  document.getElementById('hint-t').className='toggle'+(hintOn?' on':'');
+  document.getElementById('sb-best').textContent=best.toLocaleString();
+  document.getElementById('sb-merges').textContent=bestM;
+  document.getElementById('sb-acc').textContent=bestAcc+'%';
+  document.getElementById('sb-streak').textContent=bestStAll;
+  document.getElementById('sb-total').textContent=totalQs;
+  document.getElementById('sb-games').textContent=games;
+}
+function toggleSound(){sndOn=!sndOn;save();loadSetUI();}
+function toggleParticles(){parOn=!parOn;save();loadSetUI();}
+function toggleHints(){hintOn=!hintOn;save();loadSetUI();}
+
+// Events
+function setupEv(){
+  const getX=e=>{const r=gc.getBoundingClientRect();return((e.touches?e.touches[0].clientX:e.clientX)-r.left)*(GW/r.width);};
+  gc.onmousemove=e=>{if(!qAct&&!waiting&&!gOver)dropX=getX(e);};
+  gc.onclick=e=>{if(!qAct&&!waiting&&!gOver){dropX=getX(e);doDrop();}};
+  gc.ontouchmove=e=>{e.preventDefault();if(!qAct&&!waiting&&!gOver)dropX=getX(e);};
+  gc.ontouchend=e=>{e.preventDefault();if(!qAct&&!waiting&&!gOver)doDrop();};
+  gc.style.width='100%';gc.style.touchAction='none';
+}
+
+// Toast & Float
+let tTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('on'),2800);}
+function floatS(txt,x,y,col){
+  const d=document.createElement('div');d.className='fscore';d.textContent=txt;d.style.color=col||'var(--gold)';
+  const r=gc.getBoundingClientRect(),sx=r.width/GW,sy=r.height/GH;
+  d.style.left=`${r.left+x*sx}px`;d.style.top=`${r.top+y*sy}px`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1100);
+}
+
+// Boot
+load();buildLegend();buildSFP();
+</script>
+</body>
+</html>
